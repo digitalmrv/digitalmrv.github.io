@@ -3,7 +3,7 @@
 	
 <head>
     <meta charset="UTF-8">
-    <meta name="description" content="Mr V's Classroom Timer">
+    <meta name="description" content="Mr V's Customisable Classroom Timer">
     <meta name="keywords" content="Mr V, Class, Classroom, Teacher, Timer">
     <meta name="author" content="Rory Van Westrene">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,6 +11,11 @@
     <title>Class Timer</title>
 	
 	<style>
+		body {
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			color: #333;
+		}
+
 		.button {
 			background-color: #4e4e4e; 
 			color: #fff; 
@@ -22,15 +27,24 @@
 			border-radius: 8px; 
 			cursor: pointer; 
 			box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
-			transition: background 0.2s;
+			transition: background 0.2s, transform 0.1s;
 		}
 
 		.button-small {
-			padding: 5px;
+			padding: 6px 10px;
 			margin-bottom: 5px;
 			margin-top: 5px;
-			font-size: 0.6rem;
-			font-weight: 400;
+			font-size: 0.75rem;
+			font-weight: 600;
+			border-radius: 5px;
+		}
+
+		.button-danger {
+			background-color: #a83232;
+		}
+
+		.button-danger:hover {
+			background-color: #822222;
 		}
 
 		.button:hover {
@@ -45,26 +59,88 @@
 			box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 		}
 
+		.settings-panel {
+			width: 540px;
+			max-width: 95vw;
+			margin-top: 10px;
+		}
+
 		.cust-form {
 			display: flex;
 			margin-block-end: 0px;
-			height: 30px;
+			min-height: 34px;
 			align-items: center;
 			background-color: #ebebeb;
 			margin-bottom: 5px;
+			padding: 2px 8px;
+			border-radius: 4px;
+			gap: 8px;
 		}
 
 		.cust-label {
+			margin: 0;
 			padding-right: 5px;
-			width: 150px;
+			width: 155px;
+			font-size: 0.85rem;
+			flex-shrink: 0;
 		}
 
 		.cust-readout {
 			align-self: center;
-			padding-left: 10px;
+			padding-left: 6px;
+			font-size: 0.85rem;
+		}
+
+		.cust-form input[type="text"],
+		.cust-form input[type="time"],
+		.cust-form select {
+			padding: 3px 6px;
+			border: 1px solid #ccc;
+			border-radius: 4px;
+			font-size: 0.85rem;
+		}
+
+		.cust-form input[type="text"].grow {
+			flex-grow: 1;
+		}
+
+		.section-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			margin: 16px 0 6px 0;
+			font-weight: 600;
+			font-size: 0.9rem;
+		}
+
+		.section-header input[type="text"] {
+			font-weight: 600;
+			font-size: 0.9rem;
+			padding: 2px 6px;
+			border: 1px solid #bbb;
+			border-radius: 4px;
+			width: 160px;
+		}
+
+		.toolbar {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			margin-bottom: 10px;
+			padding-bottom: 8px;
+			border-bottom: 1px solid #ddd;
+		}
+
+		details summary {
+			cursor: pointer;
+			padding: 6px 10px;
+			background: #eee;
+			display: inline-block;
+			border-radius: 6px;
+			font-weight: 600;
+			font-size: 0.9rem;
 		}
 	</style>
-	
 </head>
 
 <body>
@@ -73,337 +149,567 @@
 		Classroom Timer
 	</button>
 
+	<br>
+
 	<details>
-		<!-- This acts as a toggle button -->
-		<summary style="cursor: pointer; padding: 5px; background: #eee; display: inline-block;">
-			Open Customisation Settings
-		</summary>
+		<summary>Open Customisation Settings</summary>
 
-		<!-- Everything below "summary" is hidden until revealed -->
-		<div style="width: 400px">
+		<div class="settings-panel">
+			<!-- Action Toolbar -->
+			<div class="toolbar">
+				<button id="save-settings-btn" class="button button-small">Save Settings</button>
+				<button id="reset-settings-btn" class="button button-small">Reset Defaults</button>
+				<button id="export-settings-btn" class="button button-small">Export JSON</button>
+				<button id="import-settings-btn" class="button button-small">Import JSON</button>
+				<input type="file" id="import-file-input" accept=".json" style="display: none;">
+			</div>
+			<div id="status-msg" style="font-size: 0.8rem; color: #256e9e; min-height: 18px; margin-bottom: 6px;"></div>
 
-			<button id="save-settings-btn" class="button button-small">
-				Save Settings
-			</button>
-			<button id="reset-settings-btn" class="button button-small">
-				Reset Settings
-			</button>
+			<!-- 1. Global Warning Settings -->
+			<details open>
+				<summary>Warning & Packup Thresholds</summary>
+				<p style="font-size: 0.8rem; color: #666; margin: 6px 0;">Applies to any Time Type with "Use Warnings?" enabled.</p>
+				
+				<div class="cust-form">
+					<p class="cust-label">Warning "Time":</p>
+					<input type="range" id="ytime" step="0.5" min="0" max="15" value="5">
+					<output id="yreadout" class="cust-readout">5 minutes</output>
+				</div>
+				<div class="cust-form">
+					<p class="cust-label">Warning Message:</p>
+					<input type="text" id="ytext" class="grow">
+				</div>
+				<div class="cust-form">
+					<p class="cust-label">Warning Colour:</p>
+					<input type="color" id="ycolor">
+				</div>
 
-			<p>===== Meeting Settings =====</p>
-			<form class="cust-form">
-				<p class="cust-label">Meetings On/Off?</p>
-				<input type="checkbox" id="mtoggle">
-			</form>
-			<form class="cust-form">
-				<p class="cust-label">Meeting Message:</p>
-				<input type="text" id="mtext" value="">
-			</form>
-			<form class="cust-form">
-				<p class="cust-label">Meeting Colour:</p>
-				<input type="color" id="mcolor" value="#febb7c">
-			</form>
+				<div class="cust-form" style="margin-top: 10px;">
+					<p class="cust-label">Packup "Time":</p>
+					<input type="range" id="rtime" step="0.5" min="0" max="15" value="1.5">
+					<output id="rreadout" class="cust-readout">1.5 minutes</output>
+				</div>
+				<div class="cust-form">
+					<p class="cust-label">Packup Message:</p>
+					<input type="text" id="rtext" class="grow">
+				</div>
+				<div class="cust-form">
+					<p class="cust-label">Packup Colour:</p>
+					<input type="color" id="rcolor">
+				</div>
+			</details>
 
-			<p>===== Classtime settings =====</p>
-			<form class="cust-form">
-				<p class="cust-label">Classtime Message:</p>
-				<input type="text" id="ctext" value="Time remaining in period.">
-			</form>
-			<form class="cust-form">
-				<p class="cust-label">Classtime Colour:</p>
-				<input type="color" id="ccolor" value="#c4deff">
-			</form>
+			<!-- 2. Dynamic Time Types -->
+			<details style="margin-top: 12px;">
+				<summary>Time Types (Colours & Messages)</summary>
+				<div id="types-container"></div>
+				<button id="add-type-btn" class="button button-small" style="margin-top: 10px;">+ Add New Time Type</button>
+			</details>
 
-			<p>===== Warning settings =====</p>
-			<form class="cust-form">
-				<p class="cust-label">Warning "Time":</p>
-				<input type="range" id="ytime" step="0.5" min="0" max="10" value="5">
-				<output id="yreadout" class="cust-readout" for="ytime">5 minutes</output>
-			</form>
-			<form class="cust-form">
-				<p class="cust-label">Warning Message:</p>
-				<input type="text" id="ytext" value="Finish what you are doing and save your work.">
-			</form>
-			<form class="cust-form">
-				<p class="cust-label">Warning Colour:</p>
-				<input type="color" id="ycolor" value="#f8fd7c">
-			</form>
+			<!-- 3. Dynamic Timetable Editor -->
+			<details style="margin-top: 12px;">
+				<summary>Timetable Schedule</summary>
+				<div class="cust-form" style="margin-top: 10px;">
+					<p class="cust-label">Select Day:</p>
+					<select id="day-select">
+						<option value="1">Monday</option>
+						<option value="2">Tuesday</option>
+						<option value="3">Wednesday</option>
+						<option value="4">Thursday</option>
+						<option value="5">Friday</option>
+					</select>
+					<button id="copy-day-btn" class="button button-small" style="margin-left: auto;">Copy Day to All Weekdays</button>
+				</div>
 
-			<p>===== Packup settings =====</p>
-			<form class="cust-form">
-				<p class="cust-label">Packup "Time":</p>
-				<input type="range" id="rtime" step="0.5" min="0" max="10" value="1.5">
-				<output id="rreadout" class="cust-readout" for="rtime">1.5 minutes</output>
-			</form>
-			<form class="cust-form">
-				<p class="cust-label">Packup Message:</p>
-				<input type="text" id="rtext" value="Save your work, log your progress!">
-			</form>
-			<form class="cust-form">
-				<p class="cust-label">Packup Colour:</p>
-				<input type="color" id="rcolor" value="#ffbfbf">
-			</form>
-
-			<p>===== Break settings =====</p>
-			<form class="cust-form">
-				<p class="cust-label">Break Message:</p>
-				<input type="text" id="btext" value="Eat! Relax...">
-			</form>
-			<form class="cust-form">
-				<p class="cust-label">Break Colour:</p>
-				<input type="color" id="bcolor" value="#bdfdb5">
-			</form>
-
-			<p>===== Transition settings =====</p>
-			<form class="cust-form">
-				<p class="cust-label">Transition Message:</p>
-				<input type="text" id="ttext" value="">
-			</form>
-			<form class="cust-form">
-				<p class="cust-label">Transition Colour:</p>
-				<input type="color" id="tcolor" value="#d9d9d9">
-			</form>
-
-			<details style="margin-top: 20px;">
-				<summary style="cursor: pointer; padding: 5px; background: #eee; display: inline-block;">
-					Open Mr V's Personal Settings
-				</summary>
-				<p>===== RV Settings =====</p>
-				<form class="cust-form">
-					<p class="cust-label">RV stuff on/off?</p>
-					<input type="checkbox" id="rvtoggle">
-				</form>
-				<form class="cust-form">
-					<p class="cust-label">RV Message:</p>
-					<input type="text" id="rvtext" value="These are private... Don't peak!">
-				</form>
-				<form class="cust-form">
-					<p class="cust-label">RV Colour:</p>
-					<input type="color" id="rvcolor" value="#d5b4fe">
-				</form>
+				<div id="timetable-container"></div>
+				<button id="add-period-btn" class="button button-small" style="margin-top: 8px;">+ Add Period</button>
 			</details>
 		</div>
 	</details>
-	<!-- End of hidden content -->
 
-	<!-- Script to update readouts of customisations -->
-	<script>
-		const yslider = document.getElementById('ytime');
-		const rslider = document.getElementById('rtime');
-		const yreadout = document.getElementById('yreadout');
-		const rreadout = document.getElementById('rreadout');
-
-		yslider.addEventListener('input', (event) => {
-			yreadout.textContent = event.target.value + " minutes";
-		});
-		rslider.addEventListener('input', (event) => {
-			rreadout.textContent = event.target.value + " minutes";
-		});
-	</script>
-
-	<!-- Script to handle settings save/load -->
-	<script>
-		const savebtn = document.getElementById('save-settings-btn');
-		const resetbtn = document.getElementById('reset-settings-btn');
-		let defaultSettings = {};
-
-		document.addEventListener('DOMContentLoaded', () => {
-			defaultSettings = getSettings();
-			const loadedSettings = localStorage.getItem("userSettings");
-			try {
-				if (loadedSettings != null) {
-					setSettings(JSON.parse(loadedSettings));
-				}
-				else localStorage.setItem("userSettings", JSON.stringify(defaultSettings));
-			}
-			catch {
-				localStorage.setItem("userSettings", JSON.stringify(defaultSettings));
-			}
-		});
-
-		savebtn.addEventListener("click", () => {
-			const userSettings = getSettings();
-			localStorage.setItem("userSettings", JSON.stringify(userSettings));
-		});
-
-		// reset settings to default
-		resetbtn.addEventListener("click", () => {
-			setSettings(defaultSettings);
-			saveSettings(defaultSettings);
-		});
-
-		function saveSettings(newSettings) {
-
-		}
-
-		function getSettings() {
-			return {
-				yValue: document.getElementById("ytime").value,
-				yMessage: document.getElementById("ytext").value,
-				yColor: document.getElementById("ycolor").value,
-
-				rValue: document.getElementById("rtime").value,
-				rMessage: document.getElementById("rtext").value,
-				rColor: document.getElementById("rcolor").value,
-
-				cMessage: document.getElementById("ctext").value,
-				cColor: document.getElementById("ccolor").value,
-
-				bMessage: document.getElementById("btext").value,
-				bColor: document.getElementById("bcolor").value,
-
-				tMessage: document.getElementById("ttext").value,
-				tColor: document.getElementById("tcolor").value,
-
-				mToggle: document.getElementById("mtoggle").checked,
-				mMessage: document.getElementById("mtext").value,
-				mColor: document.getElementById("mcolor").value,
-
-				rvToggle: document.getElementById("rvtoggle").checked,
-				rvMessage: document.getElementById("rvtext").value,
-				rvColor: document.getElementById("rvcolor").value
-			}
-		}
-
-		function setSettings(newSettings) {
-			document.getElementById("ytime").value = newSettings.yValue;
-			document.getElementById("ytext").value = newSettings.yMessage;
-			document.getElementById("ycolor").value = newSettings.yColor;
-			document.getElementById('yreadout').value = newSettings.yValue + " minutes";
-
-
-			document.getElementById("rtime").value = newSettings.rValue;
-			document.getElementById("rtext").value = newSettings.rMessage;
-			document.getElementById("rcolor").value = newSettings.rColor;
-			document.getElementById('rreadout').value = newSettings.rValue + " minutes";
-
-			document.getElementById("ctext").value = newSettings.cMessage;
-			document.getElementById("ccolor").value = newSettings.cColor;
-
-			document.getElementById("btext").value = newSettings.bMessage;
-			document.getElementById("bcolor").value = newSettings.bColor;
-
-			document.getElementById("ttext").value = newSettings.tMessage;
-			document.getElementById("tcolor").value = newSettings.tColor;
-
-			document.getElementById("mtoggle").checked = newSettings.mToggle;
-			document.getElementById("mtext").value = newSettings.mMessage;
-			document.getElementById("mcolor").value = newSettings.mColor;
-
-			document.getElementById("rvtoggle").checked = newSettings.rvToggle;
-			document.getElementById("rvtext").value = newSettings.rvMessage;
-			document.getElementById("rvcolor").value = newSettings.rvColor;
-		}
-	</script>
-
-	<!-- Main timer script-->
 	<script>
 	(function() {
-		const btn = document.getElementById('floating-timer-btn');
-		let pipWindow = null;
-		let timerInterval = null;
+		const STORAGE_KEY = "classroomTimerConfig_v2";
 
-		// Base core schedules without repeating elements
-		const coreSchedule = {
-			1: [ // Monday
-				{ name: "Staff Briefing starting in...", start: "07:00", end: "08:25", type: "meeting" },
-				{ name: "Staff Briefing", start: "08:25", end: "08:45", type: "meeting" },
-				{ name: "P1", start: "08:50", end: "09:45" },
-				{ name: "P2", start: "09:50", end: "10:45" },
-				{ name: "Interval", start: "10:45", end: "11:15", type: "break" },
-				{ name: "AcMent", start: "11:20", end: "11:40" },
-				{ name: "P3", start: "11:45", end: "12:40" },
-				{ name: "P4", start: "12:45", end: "13:40" },
-				{ name: "Lunch", start: "13:40", end: "14:10", type: "break" },
-				{ name: "P5", start: "14:15", end: "15:10" },
-				{ name: "Dep/Faculty Meeting starting in...", start: "15:10", end: "15:20", type: "meeting" },
-				{ name: "Dep/Faculty Meeting", start: "15:20", end: "16:00", type: "meeting" }
-			],
-			2: [ // Tuesday
-				{ name: "Dean/AcMe Meeting starting in...", start: "07:00", end: "08:25", type: "meeting" },
-				{ name: "Meeting", start: "08:25", end: "08:45", type: "meeting" },
-				{ name: "P1", start: "08:50", end: "09:55" },
-				{ name: "P2", start: "10:00", end: "11:00" },
-				{ name: "Interval", start: "11:00", end: "11:30", type: "break" },
-				{ name: "P3", start: "11:35", end: "12:35" },
-				{ name: "P4", start: "12:40", end: "13:40" },
-				{ name: "Lunch", start: "13:40", end: "14:10", type: "break" },
-				{ name: "P5", start: "14:15", end: "15:10" },
-				{ name: "Go Home", start: "15:10", end: "15:40", type: "RV" }
-			],
-			3: [ // Wednesday
-				{ name: "EPiC starting in...", start: "07:00", end: "08:25", type: "meeting" },
-				{ name: "Epic", start: "08:25", end: "09:00", type: "meeting" },
-				{ name: "P1", start: "09:05", end: "10:00" },
-				{ name: "P2", start: "10:05", end: "11:00" },
-				{ name: "Interval", start: "11:00", end: "11:30", type: "break" },
-				{ name: "P3", start: "11:35", end: "12:35" },
-				{ name: "P4", start: "12:40", end: "13:40" },
-				{ name: "Lunch", start: "13:40", end: "14:10", type: "break" },
-				{ name: "P5", start: "14:15", end: "15:10" },
-				{ name: "Go Home", start: "15:10", end: "15:40", type: "RV" }
-			],
-			4: [ // Thursday
-				{ name: "Dep/Faculty Meeting starting in...", start: "07:00", end: "08:25", type: "meeting" },
-				{ name: "Dep/Faculty Meeting", start: "08:25", end: "08:45", type: "meeting" },
-				{ name: "P1", start: "08:50", end: "09:45" },
-				{ name: "P2", start: "09:50", end: "10:45" },
-				{ name: "Interval", start: "10:45", end: "11:15", type: "break" },
-				{ name: "AcMent", start: "11:20", end: "11:40" },
-				{ name: "P3", start: "11:45", end: "12:40" },
-				{ name: "P4", start: "12:45", end: "13:40" },
-				{ name: "Lunch", start: "13:40", end: "14:10", type: "break" },
-				{ name: "P5", start: "14:15", end: "15:10" },
-				{ name: "PCT2 Meeting (only odd weeks) starting in...", start: "15:10", end: "15:20", type: "RV" },
-				{ name: "PCT2 Meeting (only odd weeks)", start: "15:20", end: "16:00", type: "RV" }
-			],
-			5: [ // Friday
-				{ name: "Staff Briefing starting in...", start: "07:00", end: "08:25", type: "meeting" },
-				{ name: "Staff Briefing", start: "08:25", end: "08:45", type: "meeting" },
-				{ name: "P1", start: "08:50", end: "09:55" },
-				{ name: "P2", start: "10:00", end: "11:00" },
-				{ name: "Interval", start: "11:00", end: "11:30", type: "break" },
-				{ name: "P3", start: "11:35", end: "12:35" },
-				{ name: "P4", start: "12:40", end: "13:40" },
-				{ name: "Lunch", start: "13:40", end: "14:10", type: "break" },
-				{ name: "P5", start: "14:15", end: "15:10" },
-				{ name: "Salty Snacks", start: "15:10", end: "15:40", type: "break", type: "RV" }
-			]
+		// Default Configuration Object
+		const defaultConfig = {
+			warnings: {
+				yTime: 5,
+				yMessage: "Finish what you are doing and save your work.",
+				yColor: "#f8fd7c",
+				rTime: 1.5,
+				rMessage: "Save your work, log your progress!",
+				rColor: "#ffbfbf"
+			},
+			types: {
+				academic: {
+					label: "Classtime",
+					enabled: true,
+					message: "Time remaining in period.",
+					color: "#c4deff",
+					hasWarnings: true,
+					autoTransition: true,
+					locked: true
+				},
+				break: {
+					label: "Break",
+					enabled: true,
+					message: "Eat! Relax...",
+					color: "#bdfdb5",
+					hasWarnings: false,
+					autoTransition: false,
+					locked: false
+				},
+				transition: {
+					label: "Transition",
+					enabled: true,
+					message: "",
+					color: "#d9d9d9",
+					hasWarnings: false,
+					autoTransition: false,
+					locked: true
+				},
+				meeting: {
+					label: "Meeting",
+					enabled: false,
+					message: "",
+					color: "#febb7c",
+					hasWarnings: false,
+					autoTransition: false,
+					locked: false
+				},
+				rv: {
+					label: "RV Personal",
+					enabled: false,
+					message: "These are private... Don't peek!",
+					color: "#d5b4fe",
+					hasWarnings: false,
+					autoTransition: false,
+					locked: false
+				}
+			},
+			schedule: {
+				1: [
+					{ name: "Staff Briefing starting in...", start: "07:00", end: "08:25", type: "meeting" },
+					{ name: "Staff Briefing", start: "08:25", end: "08:45", type: "meeting" },
+					{ name: "P1", start: "08:50", end: "09:45", type: "academic" },
+					{ name: "P2", start: "09:50", end: "10:45", type: "academic" },
+					{ name: "Interval", start: "10:45", end: "11:15", type: "break" },
+					{ name: "AcMent", start: "11:20", end: "11:40", type: "academic" },
+					{ name: "P3", start: "11:45", end: "12:40", type: "academic" },
+					{ name: "P4", start: "12:45", end: "13:40", type: "academic" },
+					{ name: "Lunch", start: "13:40", end: "14:10", type: "break" },
+					{ name: "P5", start: "14:15", end: "15:10", type: "academic" },
+					{ name: "Dep/Faculty Meeting starting in...", start: "15:10", end: "15:20", type: "meeting" },
+					{ name: "Dep/Faculty Meeting", start: "15:20", end: "16:00", type: "meeting" }
+				],
+				2: [
+					{ name: "Dean/AcMe Meeting starting in...", start: "07:00", end: "08:25", type: "meeting" },
+					{ name: "Meeting", start: "08:25", end: "08:45", type: "meeting" },
+					{ name: "P1", start: "08:50", end: "09:55", type: "academic" },
+					{ name: "P2", start: "10:00", end: "11:00", type: "academic" },
+					{ name: "Interval", start: "11:00", end: "11:30", type: "break" },
+					{ name: "P3", start: "11:35", end: "12:35", type: "academic" },
+					{ name: "P4", start: "12:40", end: "13:40", type: "academic" },
+					{ name: "Lunch", start: "13:40", end: "14:10", type: "break" },
+					{ name: "P5", start: "14:15", end: "15:10", type: "academic" },
+					{ name: "Go Home", start: "15:10", end: "15:40", type: "rv" }
+				],
+				3: [
+					{ name: "EPiC starting in...", start: "07:00", end: "08:25", type: "meeting" },
+					{ name: "Epic", start: "08:25", end: "09:00", type: "meeting" },
+					{ name: "P1", start: "09:05", end: "10:00", type: "academic" },
+					{ name: "P2", start: "10:05", end: "11:00", type: "academic" },
+					{ name: "Interval", start: "11:00", end: "11:30", type: "break" },
+					{ name: "P3", start: "11:35", end: "12:35", type: "academic" },
+					{ name: "P4", start: "12:40", end: "13:40", type: "academic" },
+					{ name: "Lunch", start: "13:40", end: "14:10", type: "break" },
+					{ name: "P5", start: "14:15", end: "15:10", type: "academic" },
+					{ name: "Go Home", start: "15:10", end: "15:40", type: "rv" }
+				],
+				4: [
+					{ name: "Dep/Faculty Meeting starting in...", start: "07:00", end: "08:25", type: "meeting" },
+					{ name: "Dep/Faculty Meeting", start: "08:25", end: "08:45", type: "meeting" },
+					{ name: "P1", start: "08:50", end: "09:45", type: "academic" },
+					{ name: "P2", start: "09:50", end: "10:45", type: "academic" },
+					{ name: "Interval", start: "10:45", end: "11:15", type: "break" },
+					{ name: "AcMent", start: "11:20", end: "11:40", type: "academic" },
+					{ name: "P3", start: "11:45", end: "12:40", type: "academic" },
+					{ name: "P4", start: "12:45", end: "13:40", type: "academic" },
+					{ name: "Lunch", start: "13:40", end: "14:10", type: "break" },
+					{ name: "P5", start: "14:15", end: "15:10", type: "academic" },
+					{ name: "PCT2 Meeting (only odd weeks) starting in...", start: "15:10", end: "15:20", type: "rv" },
+					{ name: "PCT2 Meeting (only odd weeks)", start: "15:20", end: "16:00", type: "rv" }
+				],
+				5: [
+					{ name: "Staff Briefing starting in...", start: "07:00", end: "08:25", type: "meeting" },
+					{ name: "Staff Briefing", start: "08:25", end: "08:45", type: "meeting" },
+					{ name: "P1", start: "08:50", end: "09:55", type: "academic" },
+					{ name: "P2", start: "10:00", end: "11:00", type: "academic" },
+					{ name: "Interval", start: "11:00", end: "11:30", type: "break" },
+					{ name: "P3", start: "11:35", end: "12:35", type: "academic" },
+					{ name: "P4", start: "12:40", end: "13:40", type: "academic" },
+					{ name: "Lunch", start: "13:40", end: "14:10", type: "break" },
+					{ name: "P5", start: "14:15", end: "15:10", type: "academic" },
+					{ name: "Salty Snacks", start: "15:10", end: "15:40", type: "rv" }
+				]
+			}
 		};
 
+		// Active State
+		let config = loadConfig();
 
-		// Helper function to dynamically insert 5-minute transition periods before specific classes
-		function addTransitions(dayPeriods) {
-			const fullSchedule = [];
-			// ADDED "AcMent" to this array so it generates a transition beforehand
-			const targetsForTransition = ["P1", "P2", "P3", "P4", "P5", "AcMent"];
+		function loadConfig() {
+			try {
+				const saved = localStorage.getItem(STORAGE_KEY);
+				if (saved) return JSON.parse(saved);
+			} catch (e) {
+				console.error("Failed to load saved config:", e);
+			}
+			return structuredClone(defaultConfig);
+		}
 
-			for (let period of dayPeriods) {
-				if (targetsForTransition.includes(period.name)) {
-					const [h, m] = period.start.split(':').map(Number);
-					let transStartM = m - 5;
-					let transStartH = h;
-					if (transStartM < 0) {
-						transStartM += 60;
-						transStartH -= 1;
+		function saveConfig(showFeedback = true) {
+			localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+			if (showFeedback) flashStatus("Settings saved!");
+		}
+
+		function flashStatus(text) {
+			const el = document.getElementById("status-msg");
+			el.textContent = text;
+			setTimeout(() => { if (el.textContent === text) el.textContent = ""; }, 3000);
+		}
+
+		// --- UI RENDERING ENGINE ---
+
+		function renderAll() {
+			renderWarnings();
+			renderTypes();
+			renderTimetable();
+		}
+
+		function renderWarnings() {
+			const w = config.warnings;
+			document.getElementById("ytime").value = w.yTime;
+			document.getElementById("yreadout").textContent = w.yTime + " minutes";
+			document.getElementById("ytext").value = w.yMessage;
+			document.getElementById("ycolor").value = w.yColor;
+
+			document.getElementById("rtime").value = w.rTime;
+			document.getElementById("rreadout").textContent = w.rTime + " minutes";
+			document.getElementById("rtext").value = w.rMessage;
+			document.getElementById("rcolor").value = w.rColor;
+		}
+
+		function renderTypes() {
+			const container = document.getElementById("types-container");
+			container.innerHTML = "";
+
+			Object.entries(config.types).forEach(([key, typeObj]) => {
+				const wrapper = document.createElement("div");
+
+				// Header with editable type name + delete button
+				const header = document.createElement("div");
+				header.className = "section-header";
+				header.innerHTML = `
+					<span>===== <input type="text" value="${escapeHtml(typeObj.label)}" data-key="${key}" class="type-label-input"> Settings =====</span>
+				`;
+
+				if (!typeObj.locked) {
+					const delBtn = document.createElement("button");
+					delBtn.className = "button button-small button-danger";
+					delBtn.textContent = "Delete";
+					delBtn.onclick = () => {
+						if (confirm(`Delete "${typeObj.label}"? Periods using this type will switch to Classtime.`)) {
+							delete config.types[key];
+							// Reassign orphaned periods to 'academic'
+							for (let day in config.schedule) {
+								config.schedule[day].forEach(p => {
+									if (p.type === key) p.type = "academic";
+								});
+							}
+							renderTypes();
+							renderTimetable();
+						}
+					};
+					header.appendChild(delBtn);
+				}
+				wrapper.appendChild(header);
+
+				// Enabled Toggle
+				wrapper.appendChild(createFormRow("Active On/Off?", () => {
+					const cb = document.createElement("input");
+					cb.type = "checkbox";
+					cb.checked = typeObj.enabled;
+					cb.onchange = (e) => { typeObj.enabled = e.target.checked; };
+					return cb;
+				}));
+
+				// Message
+				wrapper.appendChild(createFormRow("Message:", () => {
+					const inp = document.createElement("input");
+					inp.type = "text";
+					inp.className = "grow";
+					inp.value = typeObj.message;
+					inp.oninput = (e) => { typeObj.message = e.target.value; };
+					return inp;
+				}));
+
+				// Colour
+				wrapper.appendChild(createFormRow("Colour:", () => {
+					const inp = document.createElement("input");
+					inp.type = "color";
+					inp.value = typeObj.color;
+					inp.oninput = (e) => { typeObj.color = e.target.value; };
+					return inp;
+				}));
+
+				// Warning & Transition Toggles (hidden for 'transition' itself)
+				if (key !== "transition") {
+					wrapper.appendChild(createFormRow("Use Warnings?", () => {
+						const cb = document.createElement("input");
+						cb.type = "checkbox";
+						cb.checked = typeObj.hasWarnings;
+						cb.onchange = (e) => { typeObj.hasWarnings = e.target.checked; };
+						return cb;
+					}));
+
+					wrapper.appendChild(createFormRow("5m Auto-Transition?", () => {
+						const cb = document.createElement("input");
+						cb.type = "checkbox";
+						cb.checked = typeObj.autoTransition;
+						cb.onchange = (e) => { typeObj.autoTransition = e.target.checked; };
+						return cb;
+					}));
+				}
+
+				container.appendChild(wrapper);
+			});
+
+			// Bind label rename inputs (updates dropdowns in timetable on change)
+			container.querySelectorAll(".type-label-input").forEach(inp => {
+				inp.addEventListener("change", (e) => {
+					const key = e.target.dataset.key;
+					config.types[key].label = e.target.value.trim() || key;
+					renderTimetable();
+				});
+			});
+		}
+
+		function renderTimetable() {
+			const day = document.getElementById("day-select").value;
+			const container = document.getElementById("timetable-container");
+			container.innerHTML = "";
+
+			// Sort chronologically
+			config.schedule[day].sort((a, b) => a.start.localeCompare(b.start));
+
+			config.schedule[day].forEach((period, index) => {
+				const row = document.createElement("div");
+				row.className = "cust-form";
+
+				// Period Name
+				const nameInp = document.createElement("input");
+				nameInp.type = "text";
+				nameInp.className = "grow";
+				nameInp.placeholder = "Period Name";
+				nameInp.value = period.name;
+				nameInp.oninput = (e) => { period.name = e.target.value; };
+
+				// Start Time
+				const startInp = document.createElement("input");
+				startInp.type = "time";
+				startInp.value = period.start;
+				startInp.onchange = (e) => {
+					period.start = e.target.value;
+					renderTimetable();
+				};
+
+				// End Time
+				const endInp = document.createElement("input");
+				endInp.type = "time";
+				endInp.value = period.end;
+				endInp.onchange = (e) => { period.end = e.target.value; };
+
+				// Type Dropdown
+				const typeSel = document.createElement("select");
+				Object.entries(config.types).forEach(([tKey, tObj]) => {
+					if (tKey === "transition") return; // Transitions are auto-generated
+					const opt = document.createElement("option");
+					opt.value = tKey;
+					opt.textContent = tObj.label;
+					if (period.type === tKey) opt.selected = true;
+					typeSel.appendChild(opt);
+				});
+				typeSel.onchange = (e) => { period.type = e.target.value; };
+
+				// Delete Period Button
+				const delBtn = document.createElement("button");
+				delBtn.className = "button button-small button-danger";
+				delBtn.textContent = "X";
+				delBtn.title = "Remove Period";
+				delBtn.onclick = () => {
+					config.schedule[day].splice(index, 1);
+					renderTimetable();
+				};
+
+				row.append(nameInp, startInp, endInp, typeSel, delBtn);
+				container.appendChild(row);
+			});
+		}
+
+		function createFormRow(labelText, inputBuilder) {
+			const row = document.createElement("div");
+			row.className = "cust-form";
+			const label = document.createElement("p");
+			label.className = "cust-label";
+			label.textContent = labelText;
+			row.appendChild(label);
+			row.appendChild(inputBuilder());
+			return row;
+		}
+
+		function escapeHtml(str) {
+			return str.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+		}
+
+		// --- EVENT LISTENERS FOR SETTINGS ---
+
+		document.getElementById("ytime").addEventListener("input", (e) => {
+			config.warnings.yTime = parseFloat(e.target.value);
+			document.getElementById("yreadout").textContent = e.target.value + " minutes";
+		});
+		document.getElementById("ytext").addEventListener("input", (e) => config.warnings.yMessage = e.target.value);
+		document.getElementById("ycolor").addEventListener("input", (e) => config.warnings.yColor = e.target.value);
+
+		document.getElementById("rtime").addEventListener("input", (e) => {
+			config.warnings.rTime = parseFloat(e.target.value);
+			document.getElementById("rreadout").textContent = e.target.value + " minutes";
+		});
+		document.getElementById("rtext").addEventListener("input", (e) => config.warnings.rMessage = e.target.value);
+		document.getElementById("rcolor").addEventListener("input", (e) => config.warnings.rColor = e.target.value);
+
+		document.getElementById("add-type-btn").addEventListener("click", () => {
+			const id = "custom_" + Date.now();
+			config.types[id] = {
+				label: "New Type",
+				enabled: true,
+				message: "Custom message",
+				color: "#e0e0e0",
+				hasWarnings: false,
+				autoTransition: false,
+				locked: false
+			};
+			renderTypes();
+			renderTimetable();
+		});
+
+		document.getElementById("day-select").addEventListener("change", renderTimetable);
+
+		document.getElementById("add-period-btn").addEventListener("click", () => {
+			const day = document.getElementById("day-select").value;
+			const dayList = config.schedule[day];
+			const lastEnd = dayList.length > 0 ? dayList[dayList.length - 1].end : "09:00";
+			dayList.push({
+				name: "New Period",
+				start: lastEnd,
+				end: lastEnd,
+				type: "academic"
+			});
+			renderTimetable();
+		});
+
+		document.getElementById("copy-day-btn").addEventListener("click", () => {
+			const sourceDay = document.getElementById("day-select").value;
+			const dayNamesMap = { 1: "Monday", 2: "Tuesday", 3: "Wednesday", 4: "Thursday", 5: "Friday" };
+			if (confirm(`Overwrite Tuesday–Friday (all other weekdays) with ${dayNamesMap[sourceDay]}'s schedule?`)) {
+				for (let d = 1; d <= 5; d++) {
+					if (String(d) !== sourceDay) {
+						config.schedule[d] = structuredClone(config.schedule[sourceDay]);
 					}
-					const startStr = `${String(transStartH).padStart(2, '0')}:${String(transStartM).padStart(2, '0')}`;
+				}
+				flashStatus(`Copied ${dayNamesMap[sourceDay]} to all weekdays.`);
+			}
+		});
 
-					fullSchedule.push({
-						name: "Transitioning to " + dayPeriods[dayPeriods.findIndex(n => n.name === period.name)].name,
-						start: startStr,
-						end: period.start,
-						type: "transition"
-					});
+		// Toolbar Buttons
+		document.getElementById("save-settings-btn").addEventListener("click", () => saveConfig(true));
+
+		document.getElementById("reset-settings-btn").addEventListener("click", () => {
+			if (confirm("Reset all colours, messages, time types, and timetables back to defaults?")) {
+				config = structuredClone(defaultConfig);
+				saveConfig(false);
+				renderAll();
+				flashStatus("Reset to default settings.");
+			}
+		});
+
+		document.getElementById("export-settings-btn").addEventListener("click", () => {
+			const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(config, null, 2));
+			const dlAnchor = document.createElement("a");
+			dlAnchor.setAttribute("href", dataStr);
+			dlAnchor.setAttribute("download", "classroom-timer-settings.json");
+			document.body.appendChild(dlAnchor);
+			dlAnchor.click();
+			dlAnchor.remove();
+		});
+
+		document.getElementById("import-settings-btn").addEventListener("click", () => {
+			document.getElementById("import-file-input").click();
+		});
+
+		document.getElementById("import-file-input").addEventListener("change", (e) => {
+			const file = e.target.files[0];
+			if (!file) return;
+			const reader = new FileReader();
+			reader.onload = (event) => {
+				try {
+					const imported = JSON.parse(event.target.result);
+					if (imported.types && imported.schedule && imported.warnings) {
+						config = imported;
+						saveConfig(false);
+						renderAll();
+						flashStatus("Settings imported successfully!");
+					} else {
+						alert("Invalid settings file format.");
+					}
+				} catch (err) {
+					alert("Error reading JSON file.");
+				}
+			};
+			reader.readAsText(file);
+			e.target.value = "";
+		});
+
+		// Initialize UI on load
+		document.addEventListener("DOMContentLoaded", renderAll);
+
+		// --- TIMER & SCHEDULE ENGINE ---
+
+		function buildDaySchedule(dayNumber) {
+			const rawPeriods = config.schedule[dayNumber] || [];
+			const sorted = [...rawPeriods].sort((a, b) => a.start.localeCompare(b.start));
+			const fullSchedule = [];
+
+			for (let period of sorted) {
+				const typeDef = config.types[period.type];
+				// Insert 5-minute transition if this type is enabled and has autoTransition checked
+				if (typeDef && typeDef.enabled && typeDef.autoTransition && config.types.transition?.enabled) {
+					const [h, m] = period.start.split(':').map(Number);
+					const totalMins = (h * 60 + m) - 5;
+					if (totalMins >= 0) {
+						const startStr = `${String(Math.floor(totalMins / 60)).padStart(2, '0')}:${String(totalMins % 60).padStart(2, '0')}`;
+						fullSchedule.push({
+							name: `Transitioning to ${period.name}`,
+							start: startStr,
+							end: period.start,
+							type: "transition"
+						});
+					}
 				}
 				fullSchedule.push(period);
 			}
 			return fullSchedule;
-		}
-
-		// Generate complete schedule containing auto-calculated transitions
-		const schedule = {};
-		for (let day in coreSchedule) {
-			schedule[day] = addTransitions(coreSchedule[day]);
 		}
 
 		const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -420,15 +726,17 @@
 
 			if (!headerEl || !displayEl || !footerEl) return;
 
-			if (!schedule[currentDay] || schedule[currentDay].length === 0) {
+			const defaultBg = config.types.academic?.color || "#c4deff";
+			const todayPeriods = buildDaySchedule(currentDay);
+
+			if (todayPeriods.length === 0) {
 				headerEl.textContent = currentDayName;
 				displayEl.textContent = "--:--";
 				footerEl.textContent = "No classes scheduled";
-				bodyEl.style.backgroundColor = "#c4deff"; 
+				bodyEl.style.backgroundColor = defaultBg;
 				return;
 			}
 
-			const todayPeriods = schedule[currentDay];
 			const currentMinutes = (now.getHours() * 60) + now.getMinutes();
 			const currentSeconds = now.getSeconds();
 			let activePeriod = null;
@@ -440,19 +748,18 @@
 				const endTotalMinutes = (endH * 60) + endM;
 
 				if (currentMinutes >= startTotalMinutes && currentMinutes < endTotalMinutes) {
-					activePeriod = { 
-						name: period.name, 
-						endMinutes: endTotalMinutes, 
-						type: period.type || "academic" 
+					activePeriod = {
+						name: period.name,
+						endMinutes: endTotalMinutes,
+						type: period.type || "academic"
 					};
 					break;
 				}
 			}
 
-			const mToggle = document.getElementById("mtoggle").checked; // Check if meetings should be shown
-			const rvToggle = document.getElementById("rvtoggle").checked; // Check if RV stuff should be shown
+			const typeConfig = activePeriod ? config.types[activePeriod.type] : null;
 
-			if (activePeriod && ((activePeriod.type === "meeting" && mToggle) || (activePeriod.type !== "meeting")) && ((activePeriod.type === "RV" && rvToggle) || (activePeriod.type !== "RV"))) {
+			if (activePeriod && typeConfig && typeConfig.enabled) {
 				headerEl.textContent = `${currentDayName} (${activePeriod.name})`;
 
 				const currentTotalSeconds = (currentMinutes * 60) + currentSeconds;
@@ -464,62 +771,37 @@
 					const displaySecs = totalSecondsLeft % 60;
 					displayEl.textContent = `${String(displayMins).padStart(2, '0')}:${String(displaySecs).padStart(2, '0')}`;
 
-					// Get all customisation settings values
-					const yValue = parseFloat(document.getElementById("ytime").value) * 60;
-					const yMessage = document.getElementById("ytext").value;
-					const yColor = document.getElementById("ycolor").value;
-					const rValue = parseFloat(document.getElementById("rtime").value) * 60;
-					const rMessage = document.getElementById("rtext").value;
-					const rColor = document.getElementById("rcolor").value;
-					const cMessage = document.getElementById("ctext").value;
-					const cColor = document.getElementById("ccolor").value;
-					const bMessage = document.getElementById("btext").value;
-					const bColor = document.getElementById("bcolor").value;
-					const tMessage = document.getElementById("ttext").value;
-					const tColor = document.getElementById("tcolor").value;
-					const mMessage = document.getElementById("mtext").value;
-					const mColor = document.getElementById("mcolor").value;
-					const rvMessage = document.getElementById("rvtext").value;
-					const rvColor = document.getElementById("rvcolor").value;
+					const rSeconds = config.warnings.rTime * 60;
+					const ySeconds = config.warnings.yTime * 60;
 
-					// Color and messaging states engine
-					if (activePeriod.type === "break") {
-						bodyEl.style.backgroundColor = bColor;
-						footerEl.textContent = bMessage;
-					} else if (activePeriod.type === "transition") {
-						bodyEl.style.backgroundColor = tColor;
-						footerEl.textContent = tMessage;
-					} else if (activePeriod.type === "meeting" && mToggle) {
-						bodyEl.style.backgroundColor = mColor;
-						footerEl.textContent = mMessage;
-					} else if (activePeriod.type === "RV" && rvToggle) {
-						bodyEl.style.backgroundColor = rvColor;
-						footerEl.textContent = rvMessage;
+					if (typeConfig.hasWarnings && totalSecondsLeft <= rSeconds) {
+						bodyEl.style.backgroundColor = config.warnings.rColor;
+						footerEl.textContent = config.warnings.rMessage;
+					} else if (typeConfig.hasWarnings && totalSecondsLeft <= ySeconds) {
+						bodyEl.style.backgroundColor = config.warnings.yColor;
+						footerEl.textContent = config.warnings.yMessage;
 					} else {
-						// Standard Academic / Meeting periods
-						if (totalSecondsLeft <= rValue) { 
-							bodyEl.style.backgroundColor = rColor;
-							footerEl.textContent = rMessage;
-						} else if (totalSecondsLeft <= yValue) { 
-							bodyEl.style.backgroundColor = yColor;
-							footerEl.textContent = yMessage;
-						} else { 
-							bodyEl.style.backgroundColor = cColor;
-							footerEl.textContent = cMessage;
-						}
+						bodyEl.style.backgroundColor = typeConfig.color;
+						footerEl.textContent = typeConfig.message;
 					}
 				} else {
 					displayEl.textContent = "00:00";
 					footerEl.textContent = "Period has ended.";
-					bodyEl.style.backgroundColor = "#c4deff";
+					bodyEl.style.backgroundColor = defaultBg;
 				}
 			} else {
 				headerEl.textContent = currentDayName;
 				displayEl.textContent = "--:--";
 				footerEl.textContent = "Outside of school time.";
-				bodyEl.style.backgroundColor = "#c4deff";
+				bodyEl.style.backgroundColor = defaultBg;
 			}
 		}
+
+		// --- PICTURE-IN-PICTURE FLOATING WINDOW ---
+
+		const btn = document.getElementById('floating-timer-btn');
+		let pipWindow = null;
+		let timerInterval = null;
 
 		btn.addEventListener('click', async () => {
 			if (!('documentPictureInPicture' in window)) {
@@ -536,7 +818,7 @@
 				pipWindow = await window.documentPictureInPicture.requestWindow({
 					width: 420,
 					height: 240,
-					});
+				});
 
 				pipWindow.document.body.innerHTML = `
 					<div id="classroom-timer-container">
