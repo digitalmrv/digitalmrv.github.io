@@ -828,6 +828,10 @@
 					</div>
 				`;
 
+				const title = pipWindow.document.createElement('title');
+				title.textContent = "Mr V's Classroom Timer";
+				pipWindow.document.head.append(title);
+				
 				const style = pipWindow.document.createElement('style');
 				style.textContent = `
 					body {
