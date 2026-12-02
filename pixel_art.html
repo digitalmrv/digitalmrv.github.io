@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>16×16 Pixel Art Frame Planner</title>
+  <title>16×16 Pixel Art Maker</title>
   <style>
     /* ==========================================================================
        CSS Variables & Classroom Studio Theme (Zero External Dependencies)
@@ -139,7 +139,7 @@
       padding: 0 20px;
       display: grid;
       grid-template-columns: 300px 1fr 270px;
-      gap: 20px;
+      gap: 10px;
       align-items: start;
       flex: 1;
     }
@@ -883,7 +883,7 @@
           <span></span><span></span><span></span><span></span>
         </div>
         <div>
-          <h1>16×16 Pixel Art Frame Planner</h1>
+          <h1>16×16 Pixel Art Maker</h1>
           <p>Classroom sprite &amp; animation workspace (8-colour limit)</p>
         </div>
       </div>
@@ -928,21 +928,21 @@
     <!-- CENTER COLUMN: 16x16 Pixel Art Canvas & Frames -->
     <section class="card canvas-card" aria-labelledby="canvas-heading">
       <div class="canvas-toolbar">
-        <h2 class="card-title" id="canvas-heading">16×16 Frame Grid</h2>
         <div class="toolbar-group">
+          <h2 class="card-title" id="canvas-heading">16×16 Pixel Grid</h2>
           <div class="mode-switch" role="group" aria-label="Editor Mode">
             <button type="button" id="mode-edit-btn" class="active">Edit</button>
             <button type="button" id="mode-play-btn">Play</button>
           </div>
-          <button type="button" id="undo-btn" disabled title="Undo last change (Ctrl+Z)">
+          <button type="button" id="undo-btn" style="padding: 7px 4px" disabled title="Undo last change (Ctrl+Z)">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
             Undo
           </button>
-          <button type="button" id="toggle-grid-btn" class="active" title="Show or hide gridlines">
+          <button type="button" id="toggle-grid-btn" style="padding: 7px 4px" class="active" title="Show or hide gridlines">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
             Gridlines
           </button>
-          <button type="button" id="clear-all-btn" class="danger" title="Reset current frame to Default">
+          <button type="button" id="clear-all-btn" style="padding: 7px 4px" class="danger" title="Reset current frame to Default">
             Clear Frame
           </button>
         </div>
